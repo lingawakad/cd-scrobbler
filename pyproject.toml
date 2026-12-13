@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cd-scrobbler"
-version = "0.5.0"
+dynamic = ["version"]
 description = "Scrobble CD playback to ListenBrainz and Last.fm with mpv"
 readme = "README.md"
 license = "MIT"
@@ -13,10 +13,11 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
-    "musicbrainzngs",
-    "discid",
-    "requests",
-    "pylast",
+    "musicbrainzngs>=0.7",
+    "discid>=1.2",
+    "requests>=2.28",
+    # 7.1 can look up the username from a session key (lastfm set-key)
+    "pylast>=7.1",
 ]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -24,6 +25,10 @@ classifiers = [
     "Intended Audience :: End Users/Desktop",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Operating System :: POSIX :: Linux",
     "Topic :: Multimedia :: Sound/Audio",
 ]
 
@@ -35,3 +40,6 @@ cdscrobble = "cdscrobble:main"
 
 [tool.setuptools]
 py-modules = ["cdscrobble", "mbid", "musicbrainz", "listenbrainz", "lastfm", "config", "mpv_ipc", "offline_queue"]
+
+[tool.setuptools.dynamic]
+version = {attr = "config.__version__"}

@@ -5,11 +5,10 @@ from pathlib import Path
 
 import requests
 
-from config import restrict_permissions
+from config import USER_AGENT, restrict_permissions
 
 
 _API_SESSION: requests.Session | None = None
-_USER_AGENT = "cd-scrobbler/0.5.0 (recent8571@proton.me)"
 
 
 def _get_api_session() -> requests.Session:
@@ -17,7 +16,7 @@ def _get_api_session() -> requests.Session:
     global _API_SESSION
     if _API_SESSION is None:
         _API_SESSION = requests.Session()
-        _API_SESSION.headers["User-Agent"] = _USER_AGENT
+        _API_SESSION.headers["User-Agent"] = USER_AGENT
     return _API_SESSION
 
 

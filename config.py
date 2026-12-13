@@ -4,6 +4,10 @@ import configparser
 import os
 from pathlib import Path
 
+# Single source for the version: pyproject.toml reads it from here.
+__version__ = "0.5.0"
+USER_AGENT = f"cd-scrobbler/{__version__} (recent8571@proton.me)"
+
 CONFIG_DIR = Path.home() / ".config" / "cd-scrobbler"
 CONFIG_FILE = CONFIG_DIR / "config"
 
@@ -122,130 +126,3 @@ class _Config:
         if cls._default is None:
             cls._default = cls()
         return cls._default
-
-    # Backwards-compatible helpers (for callers that still pass a plain dict).
-    @staticmethod
-    def get_listenbrainz_token(cfg) -> str | None:
-        return (
-            cfg.listenbrainz_token
-            if hasattr(cfg, "listenbrainz_token")
-            else (cfg.get("listenbrainz_token", "").strip() or None)
-        )
-
-    @staticmethod
-    def get_listenbrainz_username(cfg) -> str | None:
-        return (
-            cfg.listenbrainz_username
-            if hasattr(cfg, "listenbrainz_username")
-            else (cfg.get("listenbrainz_username", "").strip() or None)
-        )
-
-    @staticmethod
-    def get_lastfm_api_key(cfg) -> str | None:
-        return (
-            cfg.lastfm_api_key
-            if hasattr(cfg, "lastfm_api_key")
-            else (cfg.get("lastfm_api_key", "").strip() or None)
-        )
-
-    @staticmethod
-    def get_lastfm_api_secret(cfg) -> str | None:
-        return (
-            cfg.lastfm_api_secret
-            if hasattr(cfg, "lastfm_api_secret")
-            else (cfg.get("lastfm_api_secret", "").strip() or None)
-        )
-
-    @staticmethod
-    def get_lastfm_session_key(cfg) -> str | None:
-        return (
-            cfg.lastfm_session_key
-            if hasattr(cfg, "lastfm_session_key")
-            else (cfg.get("lastfm_session_key", "").strip() or None)
-        )
-
-    @staticmethod
-    def get_lastfm_username(cfg) -> str | None:
-        return (
-            cfg.lastfm_username
-            if hasattr(cfg, "lastfm_username")
-            else (cfg.get("lastfm_username", "").strip() or None)
-        )
-
-    @staticmethod
-    def is_lastfm_enabled(cfg) -> bool:
-        if hasattr(cfg, "lastfm_enabled"):
-            return cfg.lastfm_enabled
-        ak = cfg.get("lastfm_api_key", "").strip()
-        secret = cfg.get("lastfm_api_secret", "").strip()
-        sk = cfg.get("lastfm_session_key", "").strip()
-        return bool(ak and secret and sk)
-
-
-# Backwards-compatible standalone helpers (for callers that don't want _Config).
-
-
-def _cfg(config: dict | _Config | None) -> _Config:  # noqa: ANN001
-    """Normalize config to _Config instance."""
-    if isinstance(config, _Config):
-        return config
-    if isinstance(config, dict):
-        return _Config(config)
-    return _Config()
-
-
-def get_device(config: dict | _Config) -> str | None:
-    """Return the configured device, or None for auto-detect."""
-    return _cfg(config).device
-
-
-def is_verbose(config: dict | _Config) -> bool:
-    return _cfg(config).verbose
-
-
-def get_mpv_socket(config: dict | _Config) -> str | None:
-    return _cfg(config).mpv_socket
-
-
-def no_playing_now(config: dict | _Config) -> bool:
-    return _cfg(config).no_playing_now
-
-
-def get_listenbrainz_token(config: dict | _Config | None = None) -> str | None:
-    if config is None:
-        config = load_config()
-    return _cfg(config).listenbrainz_token
-
-
-def get_listenbrainz_username(config: dict | _Config | None = None) -> str | None:
-    if config is None:
-        config = load_config()
-    return _cfg(config).listenbrainz_username
-
-
-def get_lastfm_api_key(config: dict | _Config | None = None) -> str | None:
-    if config is None:
-        config = load_config()
-    return _cfg(config).lastfm_api_key
-
-
-def get_lastfm_api_secret(config: dict | _Config | None = None) -> str | None:
-    if config is None:
-        config = load_config()
-    return _cfg(config).lastfm_api_secret
-
-
-def get_lastfm_session_key(config: dict | _Config | None = None) -> str | None:
-    if config is None:
-        config = load_config()
-    return _cfg(config).lastfm_session_key
-
-
-def get_lastfm_username(config: dict | _Config | None = None) -> str | None:
-    if config is None:
-        config = load_config()
-    return _cfg(config).lastfm_username
-
-
-def lastfm_enabled(config: dict | _Config) -> bool:
-    return _cfg(config).lastfm_enabled

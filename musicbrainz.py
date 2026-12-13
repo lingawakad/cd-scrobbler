@@ -10,6 +10,7 @@ import time
 import urllib.error
 from pathlib import Path
 
+from config import __version__
 from mbid import DISC_ID_RE
 
 MBID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
@@ -62,7 +63,7 @@ def _flush_cache(cache: dict) -> None:
 
 
 def _init():
-    musicbrainzngs.set_useragent("cd-scrobbler", "0.5", "recent8571@proton.me")
+    musicbrainzngs.set_useragent("cd-scrobbler", __version__, "recent8571@proton.me")
     musicbrainzngs.set_rate_limit(True)  # prevent hammering
 
 

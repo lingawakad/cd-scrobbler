@@ -1,4 +1,4 @@
-"""cdscrobble — Scrobble CD playback to ListenBrainz."""
+"""cdscrobble — Scrobble CD playback to ListenBrainz and Last.fm."""
 
 import argparse
 import os
@@ -8,16 +8,11 @@ import sys
 import time
 from pathlib import Path
 
-from config import (
-    _Config,
-    load_config,
-    save_config,
-)
+from config import __version__, _Config, save_config
 from mbid import get_disc_info, get_cdtext, DiscReadError
 from mpv_ipc import (
     _get_default_socket, wait_for_mpv,
     mpv_get_status, mpv_get_position, mpv_command,
-    MpvDisconnected, mpv_events,
 )
 from musicbrainz import (
     find_release,
@@ -33,9 +28,7 @@ from musicbrainz import (
 from listenbrainz import TOKEN_FILE as LB_TOKEN_FILE
 from listenbrainz import submit_listen as lb_submit_listen, submit_playing_now as lb_submit_playing_now, clear_playing_now as lb_clear_playing_now
 from lastfm import submit_listen as lf_submit_listen, submit_playing_now as lf_submit_playing_now, clear_playing_now as lf_clear_playing_now
-from offline_queue import enqueue, flush_queue, queue_size
-
-USER_AGENT = "cd-scrobbler/0.5.0 (recent8571@proton.me)"
+from offline_queue import enqueue, flush_queue
 
 LOG_FILE = Path.home() / ".config" / "cd-scrobbler" / "monitor.log"
 
@@ -53,8 +46,10 @@ def main():
     cfg = _Config()
 
     parser = argparse.ArgumentParser(
-        description="Scrobble CD playback to ListenBrainz",
+        description="Scrobble CD playback to ListenBrainz and Last.fm",
     )
+    parser.add_argument("--version", action="version",
+                        version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command")
 
     # lookup: identify CD and print metadata
@@ -642,11 +637,6 @@ def _daemonize_monitor(info, sock_path, verbose, no_playing, cfg):
     os.dup2(log_fd, 2)  # stderr -> log
     # Don't close log_fd — the write() in except needs it
 
-    # Early debug marker
-    print("[CHILD STARTED]", file=sys.stderr)
-    sys.stdout.flush()
-    sys.stderr.flush()
-
     try:
         import socket
 
@@ -655,8 +645,6 @@ def _daemonize_monitor(info, sock_path, verbose, no_playing, cfg):
         s.settimeout(5.0)
         s.connect(sock_path)
         s.close()
-        print("[SOCKET OK]", file=sys.stderr)
-        sys.stdout.flush()
 
         _monitor_and_scrobble(info, sock_path, verbose, no_playing, cfg)
         os._exit(0)
