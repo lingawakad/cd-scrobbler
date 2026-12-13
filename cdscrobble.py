@@ -117,12 +117,15 @@ def main():
     args = parser.parse_args()
 
     # Merge CLI args with config: CLI takes precedence
-    verbose = args.verbose or cfg.verbose
+    # Not every subcommand defines -v (e.g. `lastfm set-key`, or no command)
+    verbose = getattr(args, "verbose", False) or cfg.verbose
 
-    cfg_token = cfg.listenbrainz_token
+    if args.command is None:
+        parser.print_help()
+        sys.exit(1)
 
     # Flush any pending queue entries at startup
-    if hasattr(args, 'command') and args.command != "queue":
+    if args.command != "queue":
         try:
             ok, remaining, dropped = flush_queue(lambda e: _submit_queued(e, cfg))
             if dropped:
@@ -998,7 +1001,10 @@ def _lastfm_mobile_login(cfg: _Config, verbose: bool = False):
         session_key = network.session_key
         print(f"Authenticated as {username}")
         print("Session key accepted. Last.fm scrobbling is active.")
-        save_config({"lastfm_session_key": session_key})
+        updates = {"lastfm_session_key": session_key}
+        if not cfg.lastfm_username:
+            updates["lastfm_username"] = username
+        save_config(updates)
     except pylast.WSError as e:
         print(f"Error: authentication failed ({e})", file=sys.stderr)
         print("Check your username and password.", file=sys.stderr)
@@ -1012,39 +1018,44 @@ def _lastfm_mobile_login(cfg: _Config, verbose: bool = False):
 
 
 def _lastfm_set_key(session_key: str, cfg: _Config):
-    """Save a Last.fm session key to config."""
-    save_config({"lastfm_session_key": session_key.strip()})
-    # Verify it works
-    api_key = cfg.lastfm_api_key
-    if not api_key:
-        print("Warning: no API key configured. Scrobbles will fail.",
+    """Verify a Last.fm session key with Last.fm, then save it to config."""
+    session_key = session_key.strip()
+    if not cfg.lastfm_api_key or not cfg.lastfm_api_secret:
+        print("Error: lastfm_api_key and lastfm_api_secret must both be set "
+              "in ~/.config/cd-scrobbler/config before adding a session key.",
               file=sys.stderr)
-        return
+        sys.exit(1)
     try:
         import pylast
     except ImportError:
         print("Error: pylast not installed. Run: pip install pylast",
               file=sys.stderr)
-        return
+        sys.exit(1)
+
+    # user.getInfo signed with the session key returns the key's owner,
+    # so it fails if the key is invalid or belongs to another API key.
+    net = pylast.LastFMNetwork(
+        api_key=cfg.lastfm_api_key,
+        api_secret=cfg.lastfm_api_secret,
+        session_key=session_key,
+    )
     try:
-        net = pylast.LastFMNetwork(
-            api_key=api_key,
-            session_key=session_key.strip(),
-        )
-        # pylast 7.x: username is a property, not a method
-        username = net.username if hasattr(net, "username") else ""
-        # Verify by testing a simple call
-        try:
-            pylast.update_now_playing(artist="_test", title="_test")
-            _test_ok = True
-        except Exception:
-            _test_ok = True  # Test may fail even with valid session (rate limits)
-        print(f"Session key accepted. User: {username}")
-        print("Last.fm scrobbling is now active.")
-    except Exception as e:
-        print(f"Error: invalid session key ({e})", file=sys.stderr)
-        print("Run 'cdscrobble lastfm login' to get a new key.",
+        username = net.get_authenticated_user().get_name(properly_capitalized=True)
+    except pylast.WSError as e:
+        print(f"Error: Last.fm rejected the session key ({e})", file=sys.stderr)
+        print("Run 'cdscrobble lastfm login' to get a new key.", file=sys.stderr)
+        sys.exit(1)
+    except (pylast.NetworkError, pylast.MalformedResponseError) as e:
+        print(f"Error: can't reach Last.fm to check the key ({e})",
               file=sys.stderr)
+        sys.exit(1)
+
+    updates = {"lastfm_session_key": session_key}
+    if username and not cfg.lastfm_username:
+        updates["lastfm_username"] = username
+    save_config(updates)
+    print(f"Session key accepted. User: {username}")
+    print("Last.fm scrobbling is now active.")
 
 
 if __name__ == "__main__":

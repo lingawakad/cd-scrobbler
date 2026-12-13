@@ -90,7 +90,9 @@ class _Config:
 
     @property
     def lastfm_enabled(self) -> bool:
-        return bool(self.lastfm_api_key and self.lastfm_session_key)
+        # Scrobbling calls are signed, so the API secret is required too.
+        return bool(self.lastfm_api_key and self.lastfm_api_secret
+                    and self.lastfm_session_key)
 
     @property
     def raw(self) -> dict:
@@ -158,8 +160,9 @@ class _Config:
         if hasattr(cfg, "lastfm_enabled"):
             return cfg.lastfm_enabled
         ak = cfg.get("lastfm_api_key", "").strip()
+        secret = cfg.get("lastfm_api_secret", "").strip()
         sk = cfg.get("lastfm_session_key", "").strip()
-        return bool(ak and sk)
+        return bool(ak and secret and sk)
 
 
 # Backwards-compatible standalone helpers (for callers that don't want _Config).

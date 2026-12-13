@@ -7,6 +7,8 @@ import requests
 
 from config import _Config
 
+_NETWORK_CACHE: dict[tuple, pylast.LastFMNetwork] = {}
+
 
 def _get_network(config: _Config | dict | None) -> pylast.LastFMNetwork:
     """Return a cached pylast.LastFMNetwork instance. Raises if not configured."""
@@ -14,10 +16,11 @@ def _get_network(config: _Config | dict | None) -> pylast.LastFMNetwork:
     if isinstance(cfg, dict):
         cfg = _Config(cfg)
 
-    if not cfg.lastfm_api_key or not cfg.lastfm_session_key:
-        raise LookupError("Last.fm credentials not configured")
+    if not cfg.lastfm_enabled:
+        raise LookupError("Last.fm credentials not configured "
+                          "(need api_key, api_secret and session_key)")
 
-    cache: dict[tuple, pylast.LastFMNetwork] = getattr(_get_network, "_cache", {})
+    cache = _NETWORK_CACHE
     key = (cfg.lastfm_api_key, cfg.lastfm_api_secret, cfg.lastfm_session_key)
     if key in cache:
         return cache[key]
