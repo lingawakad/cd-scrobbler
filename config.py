@@ -1,6 +1,7 @@
 """Configuration: read/write ~/.config/cd-scrobbler/config."""
 
 import configparser
+import os
 from pathlib import Path
 
 CONFIG_DIR = Path.home() / ".config" / "cd-scrobbler"
@@ -21,12 +22,25 @@ DEFAULTS = {
 
 
 def _ensure_config_dir() -> None:
-    CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+    CONFIG_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
+
+
+def restrict_permissions(path: Path) -> None:
+    """Make a file holding credentials readable by its owner only.
+
+    Fixes files created earlier with the default 0644 mode.
+    """
+    try:
+        if path.stat().st_mode & 0o077:
+            path.chmod(0o600)
+    except OSError:
+        pass  # missing, or not ours to change
 
 
 def load_config() -> dict:
     """Load config file, returning a dict with defaults for missing keys."""
     _ensure_config_dir()
+    restrict_permissions(CONFIG_FILE)
     config = configparser.ConfigParser()
     config.read(str(CONFIG_FILE))
 
@@ -51,8 +65,11 @@ def save_config(updates: dict) -> None:
         if key in DEFAULTS:
             config["general"][key] = str(value)
 
-    with open(CONFIG_FILE, "w") as f:
+    # The config holds tokens and session keys: create it owner-only.
+    fd = os.open(CONFIG_FILE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
         config.write(f)
+    restrict_permissions(CONFIG_FILE)
 
 
 class _Config:

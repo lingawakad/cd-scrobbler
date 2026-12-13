@@ -8,7 +8,15 @@ from pathlib import Path
 
 
 def _get_default_socket() -> str:
-    return "/tmp/mpvsocket"
+    """Per-user socket path that other local users can't reach.
+
+    $XDG_RUNTIME_DIR (/run/user/<uid>) is private to the user and cleared
+    at logout. Without it, fall back to the user's cache directory.
+    """
+    base = os.environ.get("XDG_RUNTIME_DIR")
+    if base and os.path.isdir(base):
+        return str(Path(base) / "cd-scrobbler" / "mpv.sock")
+    return str(Path.home() / ".cache" / "cd-scrobbler" / "mpv.sock")
 
 
 class MpvDisconnected(Exception):

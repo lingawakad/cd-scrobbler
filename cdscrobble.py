@@ -351,7 +351,7 @@ def cmd_play(args, verbose, cfg: _Config):
         print("  Last.fm: run 'cdscrobble lastfm login'", file=sys.stderr)
 
     # Ensure parent directory exists for the IPC socket
-    Path(sock_path).parent.mkdir(parents=True, exist_ok=True)
+    Path(sock_path).parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     mpv_cmd = ["mpv", "--demuxer-max-bytes=20MiB",
                "--input-ipc-server=" + sock_path,
                "--ao=pipewire", "--gapless-audio", f"cdda://{device}"]
@@ -764,17 +764,8 @@ def cmd_history(args, cfg: _Config):
 
 def _get_lb_token_from_file():
     """Fallback: read ListenBrainz token from ~/.lbtoken."""
-    from listenbrainz import TOKEN_FILE
-    try:
-        raw = TOKEN_FILE.read_text().strip()
-    except FileNotFoundError:
-        raise LookupError(
-            f"ListenBrainz token not found at {TOKEN_FILE} — "
-            "put it in ~/.config/cd-scrobbler/config as listenbrainz_token="
-        )
-    if "=" in raw:
-        return raw.split("=", 1)[1].strip()
-    return raw
+    from listenbrainz import _get_token
+    return _get_token(None)
 
 
 def _print_lb_history(token, username, count):

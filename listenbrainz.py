@@ -5,6 +5,8 @@ from pathlib import Path
 
 import requests
 
+from config import restrict_permissions
+
 
 _API_SESSION: requests.Session | None = None
 _USER_AGENT = "cd-scrobbler/0.5.0 (recent8571@proton.me)"
@@ -41,6 +43,7 @@ TOKEN_FILE = Path.home() / ".lbtoken"
 def _get_token(config_token: str | None = None) -> str:
     if config_token:
         return config_token
+    restrict_permissions(TOKEN_FILE)
     try:
         raw = TOKEN_FILE.read_text().strip()
         if "=" in raw:
