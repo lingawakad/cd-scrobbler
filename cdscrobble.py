@@ -867,14 +867,15 @@ def cmd_queue(args, verbose, cfg):
 
 
 def _warn_dropped(dropped: list[dict]) -> None:
-    print(f"Warning: gave up on {len(dropped)} queued scrobble(s) after "
-          "repeated failures:", file=sys.stderr)
+    print(f"Warning: gave up on {len(dropped)} queued scrobble(s):",
+          file=sys.stderr)
     for entry in dropped:
         track = entry.get("track", {})
         ts = entry.get("listened_at")
         when = time.strftime("%Y-%m-%d %H:%M", time.localtime(ts)) if ts else "?"
         print(f"  {when}  {track.get('artist', '')} — {track.get('title', '?')} "
-              f"({entry.get('backend', 'listenbrainz')})", file=sys.stderr)
+              f"({entry.get('backend', 'listenbrainz')}): "
+              f"{entry.get('drop_reason', 'unknown error')}", file=sys.stderr)
 
 
 def cmd_control(args, cfg: _Config):
