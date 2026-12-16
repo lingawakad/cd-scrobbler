@@ -420,8 +420,11 @@ def _monitor_and_scrobble(info: dict, sock_path: str, verbose: bool, no_playing:
                 pass
 
     def _scrobble_track(position):
-        if position not in scrobbled and start_time and track_start:
-            played = (time.time() - start_time) + accumulated_play
+        if position not in scrobbled and track_start:
+            # Time played before any pauses, plus the current stretch if playing
+            played = accumulated_play
+            if start_time is not None:
+                played += time.time() - start_time
             track = tracks_by_pos.get(position, {})
             track_len = track.get("length_ms", 0) / 1000 if track.get("length_ms") else 0
             min_played = min(4 * 60, track_len / 2) if track_len > 0 else 4 * 60
@@ -510,9 +513,12 @@ def _monitor_and_scrobble(info: dict, sock_path: str, verbose: bool, no_playing:
 
                 # Detect pause — scrobble current track, stay alive for resume
                 if status == "Paused" and last_position is not None:
-                    _scrobble_track(last_position)
+                    # Bank the stretch just played, once; time spent paused
+                    # doesn't count. Resuming starts a new stretch.
                     if start_time is not None:
                         accumulated_play += time.time() - start_time
+                        start_time = None
+                    _scrobble_track(last_position)
                     if not was_paused:
                         was_paused = True
                         if verbose:

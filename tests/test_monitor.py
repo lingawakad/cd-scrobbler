@@ -132,6 +132,13 @@ def test_stopping_mid_track_scrobbles_if_played_enough(run):
     assert run(info, Session().play(30).stop())["titles"] == []
 
 
+def test_time_paused_does_not_count_as_listening(run):
+    info = make_info(3 * MIN, 3 * MIN)
+    # 20 s played, a long pause, 20 s more: 40 s of a 3-minute track
+    session = Session().play(20).pause(5 * MIN).play(20).seek(3 * MIN + 1).play(5).stop()
+    assert run(info, session)["titles"] == []
+
+
 def test_play_before_and_after_a_pause_adds_up(run):
     info = make_info(3 * MIN, 3 * MIN)
     # 60 s + 60 s = 2 minutes of a 3-minute track
