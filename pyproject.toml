@@ -43,3 +43,10 @@ py-modules = ["cdscrobble", "mbid", "musicbrainz", "listenbrainz", "lastfm", "co
 
 [tool.setuptools.dynamic]
 version = {attr = "config.__version__"}
+
+[project.optional-dependencies]
+test = ["pytest>=8", "pyflakes"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

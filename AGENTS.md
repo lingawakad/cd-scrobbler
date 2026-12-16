@@ -18,8 +18,11 @@ Ask before pushing to `main`, force-pushing, or tagging a release.
 
 ## Checks
 
+Install the test tools with `pip install -e '.[test]'`.
+
 ```sh
-python -m pyflakes *.py
+python -m pytest
+python -m pyflakes *.py tests/*.py
 for c in lookup play cache history queue control "lastfm login" "lastfm set-key"; do
     python cdscrobble.py $c --help > /dev/null || echo "FAILED: $c"
 done
@@ -38,3 +41,5 @@ python -m build --wheel   # only if pyproject.toml changed
   recorders. A fake clock must start above 0: the monitor treats a start
   time of 0 as "not started".
 - Never send real scrobbles.
+- `tests/test_monitor.py` has a `Session` helper that scripts playback one
+  poll per second; use it for new monitor tests.
