@@ -160,3 +160,18 @@ def test_failed_scrobble_is_queued_not_lost(run):
     assert [(e["backend"], e["track"]["title"]) for e in queued] == \
         [("listenbrainz", "T1"), ("listenbrainz", "T2")]
     assert result["titles"] == ["T1", "T2"]  # Last.fm unaffected
+
+
+def test_tracks_of_30_seconds_or_less_skip_lastfm_only(run):
+    # Last.fm requires tracks longer than 30 s; ListenBrainz has no minimum
+    info = make_info(20, 3 * MIN)
+    result = run(info, Session().play(20 + 2 * MIN).stop())
+    assert [title for title, _ in result["lb"]] == ["T1", "T2"]
+    assert result["titles"] == ["T2"]
+
+
+def test_tracks_just_over_30_seconds_go_to_both(run):
+    info = make_info(31, 3 * MIN)
+    result = run(info, Session().play(31 + 2 * MIN).stop())
+    assert [title for title, _ in result["lb"]] == ["T1", "T2"]
+    assert result["titles"] == ["T1", "T2"]

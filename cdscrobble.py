@@ -30,6 +30,9 @@ from listenbrainz import submit_listen as lb_submit_listen, submit_playing_now a
 from lastfm import submit_listen as lf_submit_listen, submit_playing_now as lf_submit_playing_now, clear_playing_now as lf_clear_playing_now
 from offline_queue import enqueue, flush_queue
 
+# Last.fm's scrobbling rules: a track must be longer than this to count.
+LASTFM_MIN_TRACK_S = 30
+
 LOG_FILE = Path.home() / ".config" / "cd-scrobbler" / "monitor.log"
 
 
@@ -445,7 +448,14 @@ def _monitor_and_scrobble(info: dict, sock_path: str, verbose: bool, no_playing:
                                  "track": dict(track), "listened_at": ts})
                         if verbose:
                             print(f"LB scrobble failed, queued: {e}", file=sys.stderr)
-                if lf_enabled:
+                # Last.fm only accepts tracks longer than 30 seconds;
+                # ListenBrainz has no such rule. Unknown lengths go through.
+                if lf_enabled and track_len and track_len <= LASTFM_MIN_TRACK_S:
+                    if verbose:
+                        print(f"Not scrobbled (LF): {track.get('title', position)} "
+                              f"is {track_len:.0f} s, too short for Last.fm",
+                              file=sys.stderr)
+                elif lf_enabled:
                     try:
                         lf_submit_listen(track, ts, cfg)
                         if verbose:

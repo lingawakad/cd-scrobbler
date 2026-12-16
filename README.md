@@ -112,8 +112,9 @@ Reads the disc ID from the CD drive (the first `/dev/sr*` drive with a disc, unl
 
 Identifies the CD, then starts `mpv` for playback with direct IPC control. Each track
 is scrobbled to the configured backends once you've played half of it or 4 minutes,
-whichever is shorter. Pausing scrobbles the current track — resume and it picks up
-the next one. The monitor stops when playback stops.
+whichever is shorter; time spent paused doesn't count. Tracks of 30 seconds or less
+go to ListenBrainz but not Last.fm, which doesn't accept them. The monitor stops
+when playback stops.
 
 The monitor runs in the background, so your terminal prompt is released immediately.
 Its output goes to `~/.config/cd-scrobbler/monitor.log`, and errors to
