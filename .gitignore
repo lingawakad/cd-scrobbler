@@ -14,3 +14,5 @@ config
 .coverage
 build/
 dist/
+*.mbox
+*.patch
