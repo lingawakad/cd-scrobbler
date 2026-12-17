@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=77"]  # 77+ reads the SPDX `license = "MIT"` field
 build-backend = "setuptools.build_meta"
 
 [project]
