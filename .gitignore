@@ -4,6 +4,8 @@ __pycache__/
 *.egg-info/
 *.sock
 127.0.0.1:*
+*.mbox
+*.patch
 
 # Credentials (prevent accidental commits)
 .lbtoken
