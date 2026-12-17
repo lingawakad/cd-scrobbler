@@ -9,7 +9,7 @@ description = "Scrobble CD playback to ListenBrainz and Last.fm with mpv"
 readme = "README.md"
 license = "MIT"
 authors = [
-    { name = "noahs", email = "recent8571@proton.me" },
+    { name = "lingawakad" },
 ]
 requires-python = ">=3.12"
 dependencies = [
@@ -33,7 +33,7 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://codeberg.org/lingawakad/cd-scrobbler"
+Homepage = "https://github.com/lingawakad/cd-scrobbler"
 
 [project.scripts]
 cdscrobble = "cdscrobble:main"

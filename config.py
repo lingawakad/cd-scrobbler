@@ -6,7 +6,9 @@ from pathlib import Path
 
 # Single source for the version: pyproject.toml reads it from here.
 __version__ = "0.5.0"
-USER_AGENT = f"cd-scrobbler/{__version__} (recent8571@proton.me)"
+# Contact for MusicBrainz/ListenBrainz: a URL rather than an email address
+PROJECT_URL = "https://github.com/lingawakad/cd-scrobbler"
+USER_AGENT = f"cd-scrobbler/{__version__} ( {PROJECT_URL} )"
 
 CONFIG_DIR = Path.home() / ".config" / "cd-scrobbler"
 CONFIG_FILE = CONFIG_DIR / "config"
